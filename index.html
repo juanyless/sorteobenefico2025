@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador Interactivo de Sorteo (00 al 99)</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f4f7;
+        }
+        h1 {
+            color: #333;
+        }
+        .controles {
+            margin-bottom: 20px;
+        }
+        #btn-limpiar {
+            padding: 10px 20px;
+            background-color: #e74c3c; /* Rojo para la acción de borrado */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        #btn-limpiar:hover {
+            background-color: #c0392b;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 10%;
+            height: 45px;
+            text-align: center;
+            background-color: #ffffff;
+            transition: background-color 0.3s, color 0.3s;
+            cursor: pointer;
+        }
+        td:hover {
+            background-color: #e0f7fa; 
+        }
+        /* Clase para los números marcados */
+        .marcado {
+            background-color: #ff6347; 
+            color: white; 
+            border: 1px solid #c0392b;
+            transform: scale(1.05);
+        }
+        #numeros-seleccionados-container {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body><h3> Campaña de Solidaridad:<br> 
+    <h5>  Mi nombre es Juanca, soy oriundo de Ministro Rivadavia, ahora vivo en santa fe y hoy les abro mi corazón para pedirles ayuda. Junto a mi esposa, Milva,<br> 
+        estamos atravesando la etapa más dura y desafiante de nuestras vidas. Milva ha sido diagnosticada con cáncer de mama, y la batalla que tenemos por delante, esta "guerra",
+         es una lucha constante que exige recursos que, sinceramente, superan por completo nuestra capacidad económica.
+        La urgencia de la situación es palpable. Cada día cuenta en el tratamiento del cáncer de mama, estudios de seguimiento y las constantes consultas médicas que son cruciales para asegurar 
+        su bienestar. y darle una esperanza real de recuperación. lamentablemente en este periodo de democracia, ya muchos de estos estudios no son gratis. 
+         El estrés de esta enfermedad se agrava con la preocupación financiera.
+        Por ello, hemos lanzado esta campaña de recaudación a través de la venta de nuestro Cuadro de 100 Números. No es solo un sorteo; es la columna vertebral de nuestra esperanza. 
+        Cada número tiene un valor de $3.000 y representa un ayuda vital firme hacia su sanación. Al comprar una o más participaciones, usted no solo participa por el gran premio, 
+        sino que se convierte en un pilar fundamental en la recuperación de Milva.
+        Nuestra meta es alcanzar los $300,000 de recaudación para crear un fondo de emergencia que cubra la totalidad de los gastos médicos más apremiantes, permitiendo que Milva y
+         yo nos centremos exclusivamente en su salud, sin la sombra de la deuda. Les pido, de la manera más humilde y sincera, que se unan a esta causa. Su apoyo es un acto de amor 
+         y una inyección de vida que le da a mi señora la fuerza y la oportunidad de vencer al cáncer.
+        ¡Ayúdennos a ganar esta guerra!</h5>
+
+  </h3>
+
+    <h1> Sorteo Benéfico (00 a 99)</h1>
+    <p>Haz clic para marcar. Tu selección se guardará.</p>
+  
+    <h2>
+        Valor del número: $3000
+Premio: se sortea el 30% de lo recaudado 
+Fecha del sorteo: gordo de navidad de 2025 
+    </h2>
+    <h1>colabore al: alpes.cero.duque.mp</h1>
+
+    <!-- <div class="controles">
+        <button id="btn-limpiar">No tocar boton solo para el administrador</button>
+    </div> -->
+
+    <table id="tabla-sorteo">
+        </table>
+    
+    <div id="numeros-seleccionados-container">
+        <strong>Números Marcados:</strong> <span id="numeros-seleccionados">Ninguno</span>
+    </div>
+<h1>colabore al: alpes.cero.duque.mp</h1>
+<div class="controles">
+    <button id="btn-limpiar">por favor tocar este boton solo juanka</button>
+</div>
+    <script>
+        // --- 1. CONFIGURACIÓN Y CARGA INICIAL ---
+        const tabla = document.getElementById('tabla-sorteo');
+        const displayNumeros = document.getElementById('numeros-seleccionados');
+        const botonLimpiar = document.getElementById('btn-limpiar');
+        
+        // Carga los datos guardados de localStorage o inicia un array vacío
+        let seleccionados = JSON.parse(localStorage.getItem('numerosSorteoSeleccionados')) || [];
+        const STORAGE_KEY = 'numerosSorteoSeleccionados';
+
+
+        // --- 2. FUNCIONES DE UTILIDAD ---
+
+        function guardarSeleccionados() {
+            // Guarda el array en localStorage como una cadena de texto JSON
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seleccionados));
+        }
+
+        function actualizarDisplay() {
+            // Ordena la lista numéricamente y la muestra
+            seleccionados.sort((a, b) => parseInt(a) - parseInt(b));
+            displayNumeros.textContent = seleccionados.length > 0 ? seleccionados.join(', ') : 'Ninguno';
+        }
+
+
+        // --- 3. GENERACIÓN DE LA TABLA ---
+
+        for (let i = 0; i < 10; i++) {
+            const fila = tabla.insertRow();
+            
+            for (let j = 0; j < 10; j++) {
+                const celda = fila.insertCell();
+                let numero = (i * 10) + j;
+                let textoNumero = String(numero).padStart(2, '0');
+                
+                celda.textContent = textoNumero;
+                celda.dataset.numero = textoNumero;
+                
+                // Marca las celdas que se cargaron desde localStorage
+                if (seleccionados.includes(textoNumero)) {
+                    celda.classList.add('marcado'); 
+                }
+            }
+        }
+        
+        // --- 4. MANEJO DE EVENTOS (CLIC Y LIMPIAR) ---
+
+        // A. Evento en las Celdas (Marcar/Desmarcar)
+        const celdas = document.querySelectorAll('#tabla-sorteo td');
+
+        celdas.forEach(celda => {
+            celda.addEventListener('click', function() {
+                this.classList.toggle('marcado');
+
+                const numeroClickeado = this.dataset.numero;
+                
+                if (this.classList.contains('marcado')) {
+                    // Si se marca: añade el número
+                    if (!seleccionados.includes(numeroClickeado)) {
+                        seleccionados.push(numeroClickeado);
+                    }
+                } else {
+                    // Si se desmarca: elimina el número
+                    seleccionados = seleccionados.filter(n => n !== numeroClickeado);
+                }
+                
+                // Actualiza la persistencia y la visualización
+                guardarSeleccionados();
+                actualizarDisplay();
+            });
+        });
+        
+        // B. Evento en el Botón Limpiar
+        botonLimpiar.addEventListener('click', function() {
+            if (confirm('¿Estás seguro de que quieres borrar TODOS los números seleccionados? Esta acción no se puede deshacer.')) {
+                
+                // 1. Desmarcar visualmente todas las celdas
+                celdas.forEach(celda => {
+                    celda.classList.remove('marcado');
+                });
+
+                // 2. Limpiar el array de selecciones
+                seleccionados = [];
+                
+                // 3. Limpiar el almacenamiento local
+                localStorage.removeItem(STORAGE_KEY);
+                
+                // 4. Actualizar la lista visible
+                actualizarDisplay();
+            }
+        });
+
+        // Asegura que la lista de números marcados se muestre correctamente al inicio
+        actualizarDisplay();
+    </script>
+
+</body>
+</html>
